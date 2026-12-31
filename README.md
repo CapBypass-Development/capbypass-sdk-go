@@ -1,10 +1,10 @@
-# CapBypass Go SDK
+# CAPTCHA solver for Go - CapBypass SDK
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/CapBypass-Development/capbypass-sdk-go.svg)](https://pkg.go.dev/github.com/CapBypass-Development/capbypass-sdk-go)
 [![Go Report Card](https://goreportcard.com/badge/github.com/CapBypass-Development/capbypass-sdk-go)](https://goreportcard.com/report/github.com/CapBypass-Development/capbypass-sdk-go)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Official Go SDK for the [CapBypass](https://capbypass.pro) CAPTCHA solving service. Supports reCAPTCHA v2, reCAPTCHA v3, AWS WAF challenges, and Cloudflare Turnstile.
+Go captcha solver for [Cloudflare Turnstile](https://capbypass.pro/turnstile-solver), [reCAPTCHA v3 and v3 Enterprise](https://capbypass.pro/recaptcha-solver), [AWS WAF](https://capbypass.pro/aws-waf-solver), [GeeTest](https://capbypass.pro/geetest-solver) and [CaptchaFox](https://capbypass.pro/captchafox-solver). Official SDK of the [CapBypass captcha solver API](https://capbypass.pro).
 
 ## Features
 
@@ -39,16 +39,16 @@ func main() {
     }
 
     solution, err := client.Solve(capbypass.Task{
-        "type":       capbypass.TaskTypeReCaptchaV2ProxyLess,
-        "websiteURL": "https://www.google.com/recaptcha/api2/demo",
-        "websiteKey": "6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-",
+        "type":       capbypass.TaskTypeTurnstileProxyLess,
+        "websiteURL": "https://example.com/login",
+        "websiteKey": "0x4AAAAAAAxxxxxxxxxxxxxx",
     }, 120)
 
     if err != nil {
         log.Fatal(err)
     }
 
-    fmt.Println("Token:", solution["gRecaptchaResponse"])
+    fmt.Println("Token:", solution["token"])
 }
 ```
 
@@ -115,27 +115,6 @@ balance, err := client.GetBalance()
 
 ## Task Types
 
-### reCAPTCHA v2
-
-```go
-client.Solve(capbypass.Task{
-    "type":       capbypass.TaskTypeReCaptchaV2ProxyLess,
-    "websiteURL": "https://example.com",
-    "websiteKey": "6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-",
-}, 120)
-```
-
-**Invisible reCAPTCHA v2:**
-
-```go
-client.Solve(capbypass.Task{
-    "type":        capbypass.TaskTypeReCaptchaV2ProxyLess,
-    "websiteURL":  "https://example.com",
-    "websiteKey":  "6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-",
-    "isInvisible": true,
-}, 120)
-```
-
 ### reCAPTCHA v3
 
 ```go
@@ -197,9 +176,10 @@ Send only the proxy itself: no spaces or other text (a whole line copied from a 
 
 ```go
 client.Solve(capbypass.Task{
-    "type":       capbypass.TaskTypeReCaptchaV2,
+    "type":       capbypass.TaskTypeReCaptchaV3,
     "websiteURL": "https://example.com",
-    "websiteKey": "6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-",
+    "websiteKey": "site-key",
+    "pageAction": "submit",
     "proxy":      "http://username:password@proxy.example.com:8080",
 }, 120)
 ```
@@ -239,10 +219,6 @@ if err != nil {
 TaskTypeAntiAwsWaf          = "AntiAwsWafTask"
 TaskTypeAntiAwsWafProxyLess = "AntiAwsWafTaskProxyLess"
 
-// reCAPTCHA v2
-TaskTypeReCaptchaV2          = "ReCaptchaV2Task"
-TaskTypeReCaptchaV2ProxyLess = "ReCaptchaV2TaskProxyLess"
-
 // reCAPTCHA v3
 TaskTypeReCaptchaV3          = "ReCaptchaV3Task"
 TaskTypeReCaptchaV3ProxyLess = "ReCaptchaV3TaskProxyLess"
@@ -258,34 +234,21 @@ TaskTypeTurnstileProxyLess = "TurnstileTaskProxyLess"
 
 ## Documentation
 
-### 📚 Core Documentation
-- [Quick Start Guide](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/quickstart/go.md)
-- [Complete API Reference](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/api-reference/go-sdk.md)
-- [Go Package Documentation](https://pkg.go.dev/github.com/CapBypass-Development/capbypass-sdk-go)
-
-### 🔧 Advanced Guides
-- [Proxy Configuration](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/proxy-configuration.md) — HTTP, HTTPS, SOCKS5 proxy support with rotation strategies
-- [Error Handling](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/error-handling.md) — Retry strategies, circuit breakers, production alerting
-- [Performance Optimization](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/performance-optimization.md) — Concurrent solving, connection pooling, token caching
-- [Production Deployment](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/production-deployment.md) — Kubernetes, AWS Lambda, monitoring, security
-
-### 🔄 Migration
-- [Migrating from Capsolver](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/migration/from-capsolver.md) — 100% API compatible, drop-in replacement
+- [Go SDK guide](https://capbypass.pro/docs/sdks/go)
+- [Go package documentation](https://pkg.go.dev/github.com/CapBypass-Development/capbypass-sdk-go)
+- [API reference](https://capbypass.pro/docs/api-reference)
+- [Errors and retries](https://capbypass.pro/docs/errors)
+- [Limits and queueing](https://capbypass.pro/docs/limits)
+- [Move from 2Captcha](https://capbypass.pro/2captcha-alternatives#migrate)
+- [Move from CapSolver](https://capbypass.pro/capsolver-alternatives#switch)
 
 ## Examples
 
-### Basic Examples
-See the [examples](examples/) directory for complete runnable examples:
-- [recaptcha_v2.go](examples/recaptcha_v2.go) - reCAPTCHA v2 solving
-- [recaptcha_v3.go](examples/recaptcha_v3.go) - reCAPTCHA v3 solving
-- [aws_waf.go](examples/aws_waf.go) - AWS WAF challenge solving
-
-### Advanced Examples
-Full integration examples in the [documentation](https://github.com/CapBypass-Development/capbypass-sdks/tree/main/docs/examples):
-- E-commerce checkout automation
-- Social media automation
-- Web scraping with CAPTCHA handling
-- Microservice integration patterns
+Set `CAPBYPASS_API_KEY`, then run any file in [examples](examples/), for example `go run examples/turnstile.go`:
+- [turnstile_form.go](examples/turnstile_form.go) - Turnstile solver with net/http: find the sitekey, solve, submit the form
+- [turnstile.go](examples/turnstile.go) - Turnstile solver, shortest version
+- [recaptcha_v3.go](examples/recaptcha_v3.go) - reCAPTCHA v3 solver
+- [aws_waf.go](examples/aws_waf.go) - AWS WAF solver
 
 ## Testing
 
